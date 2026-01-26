@@ -3,77 +3,150 @@ const { executeHttpRequest } = require('@sap-cloud-sdk/http-client')
 
 module.exports = cds.service.impl(async function () {
 
-const { WarehouseStock } = this.entities
-this.on('READ', WarehouseStock, async req => {
-  try {
+  const { WarehousePhysicalStockProductsExt } = this.entities;
+  const external = await cds.connect.to('WHSEPHYSICALSTOCKPRODUCTS');
 
+  this.on('READ', 'WarehousePhysicalStockProductsExt', async req => {
+    return await external.run(req.query);
+  });
 
-    if (!process.env.VCAP_SERVICES) {
-  return []
-}
+  this.on('READ', WarehousePhysicalStockProductsExt, async req => {
+    try {
 
-    const select = req.query && req.query.SELECT ? req.query.SELECT : {}
+      // Local run (cds watch) without CF bindings
+      if (!process.env.VCAP_SERVICES) {
+        req._.odataCount = 0
+        return []
+      }
 
-    const limit = select.limit || {}
+      const select = req.query?.SELECT || {}
+      const limit = select.limit || {}
 
-    const top =
-      limit.rows && typeof limit.rows.val === 'number'
-        ? limit.rows.val
-        : 50
+      const top = limit.rows?.val ?? 50
+      const skip = limit.offset?.val ?? 0
 
-    const skip =
-      limit.offset && typeof limit.offset.val === 'number'
-        ? limit.offset.val
-        : 0
+      let filters = []
 
-    let filters = []
-
-    if (Array.isArray(select.where)) {
-      let expr = []
-      for (const token of select.where) {
-        if (token.ref) {
-          expr.push(token.ref[0])
-        } else if (token.val !== undefined) {
-          expr.push(`'${token.val}'`)
-        } else if (token === 'and') {
-          filters.push(expr.join(' '))
-          expr = []
+      if (Array.isArray(select.where)) {
+        let expr = []
+        for (const token of select.where) {
+          if (token.ref) expr.push(token.ref[0])
+          else if (token.val !== undefined) expr.push(`'${token.val}'`)
+          else if (typeof token === 'string') expr.push(token)
         }
+        if (expr.length) filters.push(expr.join(' '))
       }
-      if (expr.length) {
-        filters.push(expr.join(' '))
-      }
+
+      const query = [
+        filters.length ? `$filter=${filters.join(' and ')}` : '',
+        `$top=${top}`,
+        `$skip=${skip}`,
+        `$count=true`
+      ].filter(Boolean).join('&')
+
+      const response = await executeHttpRequest(
+        { destinationName: 'HMF_2023_HTTPS' },
+        {
+          method: 'GET',
+          url:
+            `/sap/opu/odata4/sap/api_whse_physstockprod/srvd_a2x/` +
+            `sap/whsephysicalstockproducts/0001/WarehousePhysicalStockProducts?${query}`
+        }
+      )
+
+      const rows = response.data.value || []
+
+      // IMPORTANT: CAP expects count like this
+      req._.odataCount = response.data['@odata.count'] || 0
+
+      return rows
+
+    } catch (e) {
+      console.error('EWM API ERROR:', e)
+      req.error(500, 'Failed to retrieve warehouse stock data')
     }
-
-    const filterQuery = filters.length
-      ? `$filter=${filters.join(' and ')}`
-      : ''
-
-    const query = [
-      filterQuery,
-      `$top=${top}`,
-      `$skip=${skip}`,
-      `$count=true`
-    ].filter(Boolean).join('&')
-
-    const response = await executeHttpRequest(
-      { destinationName: 'HMF_2023_HTTPS' },
-      {
-        method: 'GET',
-        url: `/sap/opu/odata4/sap/api_whse_physstockprod/srvd_a2x/sap/whsephysicalstockproducts/0001/WarehousePhysicalStockProducts?${query}`
-      }
-    )
-
-    const data = response.data.value || []
-    data.$count = response.data['@odata.count'] || 0
-    return data
-
-  } catch (e) {
-    console.error(e)
-    req.error(500, e.message)
-  }
+  })
 })
 
+
+
+// const cds = require('@sap/cds')
+// const { executeHttpRequest } = require('@sap-cloud-sdk/http-client')
+
+// module.exports = cds.service.impl(async function () {
+
+// const { WarehouseStock } = this.entities
+// this.on('READ', WarehouseStock, async req => {
+//   try {
+
+
+//     if (!process.env.VCAP_SERVICES) {
+//   return []
+// }
+
+//     const select = req.query && req.query.SELECT ? req.query.SELECT : {}
+
+//     const limit = select.limit || {}
+
+//     const top =
+//       limit.rows && typeof limit.rows.val === 'number'
+//         ? limit.rows.val
+//         : 50
+
+//     const skip =
+//       limit.offset && typeof limit.offset.val === 'number'
+//         ? limit.offset.val
+//         : 0
+
+//     let filters = []
+
+//     if (Array.isArray(select.where)) {
+//       let expr = []
+//       for (const token of select.where) {
+//         if (token.ref) {
+//           expr.push(token.ref[0])
+//         } else if (token.val !== undefined) {
+//           expr.push(`'${token.val}'`)
+//         } else if (token === 'and') {
+//           filters.push(expr.join(' '))
+//           expr = []
+//         }
+//       }
+//       if (expr.length) {
+//         filters.push(expr.join(' '))
+//       }
+//     }
+
+//     const filterQuery = filters.length
+//       ? `$filter=${filters.join(' and ')}`
+//       : ''
+
+//     const query = [
+//       filterQuery,
+//       `$top=${top}`,
+//       `$skip=${skip}`,
+//       `$count=true`
+//     ].filter(Boolean).join('&')
+
+//     const response = await executeHttpRequest(
+//       { destinationName: 'HMF_2023_HTTPS' },
+//       {
+//         method: 'GET',
+//         url: `/sap/opu/odata4/sap/api_whse_physstockprod/srvd_a2x/sap/whsephysicalstockproducts/0001/WarehousePhysicalStockProducts?${query}`
+//        //url: `/sap/opu/odata4/sap/api_whse_physstockprod/srvd_a2x/sap/whsephysicalstockproducts/0001/WarehousePhysicalStockProducts?$top=1&$count=true`
+//       }
+//     )
+
+//     const data = response.data.value || []
+//     data.$count = response.data['@odata.count'] || 0
+//     return data
+
+//   } catch (e) {
+//     console.error(e)
+//     req.error(500, e.message)
+//   }
+// })
+// })
 
 // this.on('READ', WarehouseStock, async req => {
 
@@ -169,4 +242,3 @@ this.on('READ', WarehouseStock, async req => {
 
 // })
 
-})

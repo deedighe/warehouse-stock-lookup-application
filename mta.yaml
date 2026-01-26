@@ -1,0 +1,19 @@
+ID: warehouse-stock-lookup
+_schema-version: '3.2'
+version: 1.0.0
+
+modules:
+  - name: warehouse-stock-lookup-srv
+    type: nodejs
+    path: srv
+    parameters:
+      memory: 512M
+    requires:
+      - name: destination-service
+
+resources:
+  - name: destination-service
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: destination
+      service-plan: lite
