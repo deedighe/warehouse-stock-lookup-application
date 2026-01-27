@@ -1,0 +1,37 @@
+{
+    "name": "warehouse-stock-lookup-srv",
+    "version": "1.0.0",
+    "description": "Generated package.json for srv module deployment",
+    "files": [
+        "stock-service.cds",
+        "external"
+    ],
+    "main": "stock-service.js",
+    "scripts": {
+        "start": "cds-serve"
+    },
+    "dependencies": {
+        "@sap/cds": "^9",
+        "express": "^4",
+        "@sap-cloud-sdk/http-client": "^4.3.1",
+        "@sap-cloud-sdk/connectivity": "^4",
+        "@sap-cloud-sdk/resilience": "^4"
+    },
+    "cds": {
+        "roots": [
+            "."
+        ],
+        "requires": {
+            "WHSEPHYSICALSTOCKPRODUCTS": {
+                "kind": "odata",
+                "model": "external/WHSEPHYSICALSTOCKPRODUCTS",
+                "credentials": {
+                    "destination": "HMF_2023",
+                    "path": "/sap/opu/odata4/sap/api_whse_physstockprod/srvd_a2x/sap/whsephysicalstockproducts/0001/"
+                },
+                "csrf": true,
+                "csrfInBatch": true
+            }
+        }
+    }
+}

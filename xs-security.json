@@ -1,0 +1,20 @@
+{
+    "xsappname": "warehouse-stock-lookup",
+    "tenant-mode": "dedicated",
+    "description": "Security profile for warehouse stock lookup app",
+    "scopes": [
+        {
+            "name": "uaa.user",
+            "description": "UAA"
+        }
+    ],
+    "role-templates": [
+        {
+            "name": "Token_Exchange",
+            "description": "UAA",
+            "scope-references": [
+                "uaa.user"
+            ]
+        }
+    ]
+}

@@ -1,4 +1,4 @@
-using { WHSEPHYSICALSTOCKPRODUCTS as external } from '../srv/external/WHSEPHYSICALSTOCKPRODUCTS';
+using { WHSEPHYSICALSTOCKPRODUCTS as external } from './external/WHSEPHYSICALSTOCKPRODUCTS';
 
 service StockLookupService {
 

@@ -1,0 +1,19 @@
+{
+    "authenticationMethod": "route",
+    "canServed": true,
+    "routes": [
+        {
+            "source": "^/([^/]+)(/.*)$",
+            "target": "$1$2",
+            "destination": "warehouse-stock-lookup-srv",
+            "authenticationType": "xsuaa",
+            "csrfProtection": true
+        },
+        {
+            "source": "^(.*)$",
+            "target": "$1",
+            "service": "html5-apps-repo-rt",
+            "authenticationType": "xsuaa"
+        }
+    ]
+}

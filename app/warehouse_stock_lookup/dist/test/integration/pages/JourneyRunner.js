@@ -1,0 +1,2 @@
+sap.ui.define(["sap/fe/test/JourneyRunner","warehousestocklookup/warehousestocklookup/test/integration/pages/WarehouseStockList","warehousestocklookup/warehousestocklookup/test/integration/pages/WarehouseStockObjectPage"],function(e,o,t){"use strict";var s=new e({launchUrl:sap.ui.require.toUrl("warehousestocklookup/warehousestocklookup")+"/test/flp.html#app-preview",pages:{onTheWarehouseStockList:o,onTheWarehouseStockObjectPage:t},async:true});return s});
+//# sourceMappingURL=JourneyRunner.js.map

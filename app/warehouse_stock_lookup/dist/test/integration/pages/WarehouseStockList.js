@@ -1,0 +1,2 @@
+sap.ui.define(["sap/fe/test/ListReport"],function(e){"use strict";var o={actions:{},assertions:{}};return new e({appId:"warehousestocklookup.warehousestocklookup",componentId:"WarehouseStockList",contextPath:"/WarehouseStock"},o)});
+//# sourceMappingURL=WarehouseStockList.js.map

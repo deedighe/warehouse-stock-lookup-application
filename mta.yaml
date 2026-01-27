@@ -10,6 +10,33 @@ modules:
       memory: 512M
     requires:
       - name: destination-service
+      - name: warehouse-stock-lookup-uaa
+
+  - name: warehouse-stock-lookup-app-content
+    type: com.sap.application.content
+    path: .
+    requires:
+      - name: warehouse-stock-lookup-html5-repo-host
+        parameters:
+          content-target: true
+    build-parameters:
+      build-result: resources
+      requires:
+        - artifacts:
+            - '*.zip'
+          name: warehouse-stock-lookup-ui
+          target-path: resources/
+
+  - name: warehouse-stock-lookup-ui
+    type: html5
+    path: app/warehouse_stock_lookup
+    build-parameters:
+      build-result: dist
+      builder: custom
+      commands:
+        - npm install
+        - npm run build:cf
+      supported-platforms: []
 
 resources:
   - name: destination-service
@@ -17,3 +44,19 @@ resources:
     parameters:
       service: destination
       service-plan: lite
+
+  - name: warehouse-stock-lookup-uaa
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: xsuaa
+      service-plan: application
+      path: ./xs-security.json
+      config:
+        xsappname: warehouse-stock-lookup-${space}
+        tenant-mode: dedicated
+
+  - name: warehouse-stock-lookup-html5-repo-host
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: html5-apps-repo
+      service-plan: app-host

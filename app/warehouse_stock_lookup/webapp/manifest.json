@@ -88,7 +88,6 @@
           "name": "WarehouseStockList",
           "target": "WarehouseStockList"
         }
-       
       ],
       "targets": {
         "WarehouseStockList": {
@@ -99,7 +98,6 @@
             "settings": {
               "contextPath": "/WarehouseStock",
               "variantManagement": "Page",
-              
               "controlConfiguration": {
                 "@com.sap.vocabularies.UI.v1.LineItem": {
                   "tableSettings": {
@@ -112,6 +110,10 @@
         }
       }
     }
+  },
+  "sap.cloud": {
+    "public": true,
+    "service": "warehouse-stock-lookup"
   },
   "sap.fiori": {
     "registrationIds": [],

@@ -1,0 +1,9 @@
+---
+applications:
+  - name: warehouse-stock-lookup
+    path: .
+    memory: 512M
+    buildpack: nodejs_buildpack
+    command: npm start
+    services:
+      - destination-service
