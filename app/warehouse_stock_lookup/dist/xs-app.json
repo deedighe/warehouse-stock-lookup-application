@@ -1,6 +1,6 @@
 {
     "authenticationMethod": "route",
-    "canServed": true,
+    "welcomeFile": "index.html",
     "routes": [
         {
             "source": "^/([^/]+)(/.*)$",

@@ -1,7 +1,7 @@
 {
 	"_version": "1.81.0",
 	"sap.app": {
-		"id": "warehousestocklookup.warehousestocklookup",
+		"id": "mygo.warehouse.lookup",
 		"type": "application",
 		"i18n": {
 			"bundleUrl": "i18n/i18n.properties",
@@ -65,10 +65,7 @@
 			"i18n": {
 				"type": "sap.ui.model.resource.ResourceModel",
 				"settings": {
-					"bundleName": "warehousestocklookup.warehousestocklookup.i18n.i18n",
-					"supportedLocales": [
-						""
-					]
+					"bundleName": "warehousestocklookup.warehousestocklookup.i18n.i18n"
 				}
 			},
 			"": {
@@ -127,7 +124,7 @@
 	},
 	"sap.cloud": {
 		"public": true,
-		"service": "warehouse-stock-lookup"
+		"service": "warehouse-stock-lookup-app"
 	},
 	"sap.fiori": {
 		"registrationIds": [],
